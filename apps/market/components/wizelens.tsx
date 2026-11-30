@@ -17,7 +17,7 @@ const DEVELOPMENT = process.env.NODE_ENV === 'development';
 const noSubscribe = () => () => undefined;
 
 /** True when the server that rendered this page traces it (`wl-trace` in Server-Timing). */
-export function serverTraces(): boolean {
+function serverTraces(): boolean {
   const nav = performance.getEntriesByType('navigation')[0] as
     PerformanceNavigationTiming | undefined;
   return nav?.serverTiming?.some((entry) => entry.name === 'wl-trace') ?? false;
