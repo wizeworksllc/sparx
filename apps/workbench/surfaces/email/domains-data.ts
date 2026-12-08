@@ -7,8 +7,8 @@
 // customers see mail from hello@yourbusiness.com instead of a generic sparx
 // address, and it lands in inboxes rather than spam. Proving you own it means
 // adding a few DNS records at whoever you bought the domain from; sparx then
-// asks the email provider (Mailgun) to check them and flips the address to
-// verified.
+// asks the email provider to check them and flips the address to verified.
+// (Some providers check on their own and report back; the page then updates.)
 //
 // This file is the ONE door to the email sending-domains API in api-rest. The
 // list, the detail pane and the per-site default all read and write through
@@ -17,9 +17,10 @@
 //
 // ── The endpoints (wizeworks/services/api-rest/.../email/domains.ts) ─────────────────
 //   GET    /v1/email/domains            → the tenant's sending domains
-//   POST   /v1/email/domains            → provision one in Mailgun (+ DNS records)
+//   POST   /v1/email/domains            → set one up at the email provider (+ DNS records)
 //   GET    /v1/email/domains/:id        → one, including its DNS records
 //   POST   /v1/email/domains/:id/verify → re-check DNS now, flip the state
+//   POST   /v1/email/domains/:id/move   → move it to the current email provider
 //   POST   /v1/email/domains/:id/default→ make it the default sender FOR THIS SITE
 //   DELETE /v1/email/domains/:id        → remove it
 //
@@ -72,7 +73,12 @@ export interface SendingDomain {
   id: string;
   tenantId: string;
   domain: string;
-  mailgunDomainId: string | null;
+  /** The email provider that holds it (`resend`, `mailgun`, ...). */
+  provider: string;
+  providerDomainId: string | null;
+  /** On a provider other than the current one, so it can be moved. Only the
+   *  single-domain read carries it. */
+  movable?: boolean;
   region: SendingRegion;
   state: SendingDomainState;
   dnsRecords: DnsRecord[];
@@ -194,6 +200,19 @@ export function useSetDefaultSendingDomain(id: string) {
   });
 }
 
+/** Move this address to the current email provider. The owner then adds the
+ *  new DNS records; until they are checked, mail goes out from the sparx
+ *  address with replies coming back to them. */
+export function useMoveSendingDomain(id: string) {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: () => api.post<SendingDomain>(`/v1/email/domains/${id}/move`),
+    onSuccess: () => {
+      invalidate(id);
+    },
+  });
+}
+
 export function useDeleteSendingDomain(id: string) {
   const invalidate = useInvalidate();
   return useMutation({
@@ -270,6 +289,9 @@ export function recordPurpose(record: DnsRecord): string {
     return 'Lets sparx handle your links and track opens and clicks.';
   }
   if (record.recordType.toUpperCase() === 'MX') {
+    if (name.startsWith('send.')) {
+      return 'Sends bounce reports back to sparx, so bad addresses stop getting your email.';
+    }
     return 'Directs email for this address to the right place.';
   }
   return 'Part of proving this address belongs to you.';

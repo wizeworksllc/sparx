@@ -58,8 +58,13 @@ export default function SubprocessorsPage() {
               pages.
             </>,
             <>
-              <strong>Mailgun</strong>: delivery of the email you send through sparx, and of our own
+              <strong>Resend</strong>: delivery of the email you send through sparx, and of our own
               account email. Handles recipient email addresses and the contents of the messages.
+            </>,
+            <>
+              <strong>Mailgun</strong>: delivery of the email you send through sparx, and of our own
+              account email, for sending addresses not yet moved to Resend. Handles recipient email
+              addresses and the contents of the messages.
             </>,
             <>
               <strong>Twilio</strong>: delivery of text messages, where you have turned on SMS
