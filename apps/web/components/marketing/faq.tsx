@@ -54,7 +54,7 @@ const FAQ_ITEMS: FaqItem[] = [
     order: 50,
     question: 'Do you offer custom domains and SSL?',
     answer:
-      'Yes, on every site. Add a domain, point your DNS, and we provision a Let’s Encrypt certificate automatically. Custom email-sending domains use Mailgun on sparx.email with auto-configured SPF, DKIM, and DMARC. No additional cost, no third-party DNS service required.',
+      'Yes, on every site. Add a domain, point your DNS, and we provision a Let’s Encrypt certificate automatically. Link a domain and sparx sets it up for sending email too: add the SPF and DKIM records we show you, and we check them for you. No additional cost, no third-party DNS service required.',
   },
   {
     id: 'static-6',

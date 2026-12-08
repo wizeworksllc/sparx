@@ -8,7 +8,7 @@
 //
 //   • Ones YOU added — someone asked to be taken off, so a person put them here.
 //   • Ones the EMAIL SYSTEM added — an address bounced every time, or a recipient
-//     hit "mark as spam", so the mail provider (Mailgun) flagged it and sparx
+//     hit "mark as spam", so the email provider flagged it and sparx
 //     mirrored that flag here. Sending to those addresses is what gets a whole
 //     account's mail treated as spam, so they are held back automatically.
 //
@@ -54,8 +54,9 @@ export interface Suppression {
   scope: string;
   /** Why it is here: `unsubscribe` | `complaint` | `bounce` | `manual`. */
   reason: string;
-  /** Who put it here: `mailgun` (the email system flagged it), `manual` (added by
-   *  hand) or `import` (added in bulk). Null on older rows. */
+  /** Who put it here: the email provider's name (`resend`, `mailgun`: the email
+   *  system flagged it), `manual` (added by hand) or `import` (added in bulk).
+   *  Null on older rows. */
   source: string | null;
   customerId: string | null;
   note: string | null;
@@ -189,6 +190,8 @@ export function reasonMeta(reason: string): { label: string; tone: Tone; detail:
 export function sourceLabel(source: string | null): string {
   switch (source) {
     case 'mailgun':
+    case 'resend':
+    case 'ses':
       return 'Flagged by the email system';
     case 'import':
       return 'Imported by you';

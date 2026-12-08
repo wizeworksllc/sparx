@@ -310,8 +310,8 @@ export function useDeleteSavedEmailBlock() {
   });
 }
 
-/** Queue a staff smoke test through the real send path (email-worker → Mailgun in
- *  prod), rendered exactly as a real send. */
+/** Queue a staff smoke test through the real send path (email-worker → the email
+ *  provider in prod), rendered exactly as a real send. */
 export function useSendEmailTest(id: string) {
   return useMutation({
     mutationFn: (to: string) =>
